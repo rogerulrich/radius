@@ -554,7 +554,7 @@ function buildBrief(signer){
 
   // Schluss und Unterschrift
   b.appendChild(el('p', 'b-dank', du ? 'Besten Dank für deine Zuweisung.' : 'Besten Dank für Ihre Zuweisung.'));
-  b.appendChild(el('p', 'b-gruss', du ? 'Liebe Grüsse' : 'Freundliche Grüsse'));
+  b.appendChild(el('p', 'b-gruss', du ? 'Herzliche Grüsse' : 'Freundliche Grüsse'));
   var sig = el('div', 'b-sig');
   sig.appendChild(el('div', 'b-sig-n', signer.n));
   sig.appendChild(el('div', 'b-sig-r', signer.r));
