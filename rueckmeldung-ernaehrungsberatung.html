@@ -48,6 +48,7 @@ textarea{resize:vertical;min-height:52px}
 .ac{background:#EBF0EE;border:1px solid #C1CFC9;border-radius:3px;padding:6px 8px;font-size:14px;font-weight:700;color:#5E7688;min-height:33px}
 .ac.warn{background:#FBF4D9;border-color:#EFDA8F;color:#7a6308}
 .hint{font-size:11px;color:#7f8c8d;font-style:italic;margin-bottom:8px}
+.auto-hinweis{font-size:11px;color:#7f8c8d;font-style:italic;margin-left:10px}
 
 /* OPTION LISTS */
 .ol{list-style:none;padding:0}
@@ -237,6 +238,7 @@ textarea{resize:vertical;min-height:52px}
         <label><input type="radio" name="geschlecht" value="w"><span data-sie="Ihrer Patientin" data-du="deiner Patientin">Ihrer Patientin</span></label>
         <label><input type="radio" name="geschlecht" value="m"><span data-sie="Ihres Patienten" data-du="deines Patienten">Ihres Patienten</span></label>
       </div>
+      <span class="auto-hinweis" id="geschlecht-hinweis" hidden>aus dem Vornamen vorgeschlagen – bitte prüfen</span>
     </div>
   </div>
 </div>
@@ -521,6 +523,52 @@ document.addEventListener('DOMContentLoaded', function(){
   setStandort(key, true);
 });
 
+// Vorschlag «Ihrer Patientin» / «Ihres Patienten» aus dem Vornamen.
+// Nur ein Vorschlag: eine eigene Auswahl wird nie überschrieben. Unbekannte oder mehrdeutige Namen (z. B. Andrea) → keine Vorauswahl.
+var VORNAMEN_W = ('anna maria ursula ruth verena elisabeth monika monica barbara daniela sandra nicole claudia susanne susanna ' +
+  'karin katharina katrin cathrin christine christina franziska regula esther ester margrit margrith marianne heidi silvia sylvia ' +
+  'brigitte gabriela gabriele beatrice beatrix doris erika rosmarie rosa irene petra marlies yvonne corinne corina martina ' +
+  'jacqueline isabelle isabel helen helene lisa laura sarah sara julia lea leonie lena lara mia emma sophie sofia nina jana ' +
+  'jasmin jessica melanie michelle tamara vanessa stefanie stephanie simone sabine sabrina manuela patricia priska priscilla ' +
+  'rita edith elsa else frieda hedwig gertrud trudi theres therese theresa lucia luzia paula marie marina carmen olivia chiara ' +
+  'alina selina celine noemi elena eva vera nadia nadja tanja anja sonja denise carole caroline carolina natalie nathalie ' +
+  'melinda jolanda rahel ramona fabienne flavia livia aline bettina cornelia judith margrit lydia agnes alice annemarie ' +
+  'annelies hanna hannah johanna magdalena mirjam miriam myriam pia sibylle sibylla tina valérie valerie véronique veronika ' +
+  'yasmin zoé zoe ladina seraina sina svenja dragana fatima aisha ayse ana ivana marija suzana mariana paola francesca giulia').split(' ');
+var VORNAMEN_M = ('hans peter thomas daniel martin christian markus marcus michael andreas stefan stephan beat urs bruno ' +
+  'walter werner rolf kurt ernst heinz josef joseph franz fritz paul anton alois karl max reto roger patrick marco mario ' +
+  'roland rené rene marcel pascal adrian simon lukas lucas luca luka david jonas noah leon levin elias nico nicola samuel ' +
+  'raphael rafael fabian florian dominik dominic tobias philipp manuel matthias mathias jan johannes johann jürg juerg ' +
+  'ueli ruedi rudolf hansruedi hanspeter heinrich hermann otto robert richard ralph ralf oliver sven tim timo kevin ' +
+  'sandro alessandro giuseppe giovanni francesco antonio carlo alberto roberto mattia gian andré andre jean pierre louis ' +
+  'yves philippe dragan milan ivan goran mehmet ahmed ali mohammed mohamed muhammad emil gustav albert alfred arthur ' +
+  'erich felix georg jakob konrad leo moritz niklaus nicolas niklas oskar viktor victor willi willy benjamin benedikt ' +
+  'cyrill cyril damian gabriel julian kilian linus livio nils noel severin silvan valentin').split(' ');
+// Endungen nur als Rückfall; bekannte männliche Namen auf -a ausgenommen
+var ENDUNG_W = /(a|ine|ette|elle|ina|ika)$/;
+var AUSNAHMEN_M = ['luca','luka','nicola','mattia','elia','joshua','jona','jonah','andrea','noa','sasha','sascha','mika','ilja'];
+function geschlechtAusVorname(v){
+  var n = (v || '').trim().toLowerCase().split(/[\s-]+/)[0];
+  if (!n || n.length < 2) return null;
+  if (n === 'andrea' || n === 'noa' || n === 'sascha' || n === 'sasha' || n === 'mika') return null; // mehrdeutig
+  if (VORNAMEN_W.indexOf(n) >= 0) return 'w';
+  if (VORNAMEN_M.indexOf(n) >= 0) return 'm';
+  if (AUSNAHMEN_M.indexOf(n) >= 0) return 'm';
+  if (ENDUNG_W.test(n)) return 'w';
+  return null;
+}
+var geschlechtManuell = false;
+function vorschlagGeschlecht(){
+  if (geschlechtManuell) return;
+  var g = geschlechtAusVorname(val('vorname'));
+  document.querySelectorAll('input[name=geschlecht]').forEach(function(r){ r.checked = (r.value === g); });
+  $('geschlecht-hinweis').hidden = !g;
+}
+$('vorname').addEventListener('input', vorschlagGeschlecht);
+document.querySelectorAll('input[name=geschlecht]').forEach(function(r){
+  r.addEventListener('change', function(){ geschlechtManuell = true; $('geschlecht-hinweis').hidden = true; });
+});
+
 function resetForm(){
   if (!confirm('Alle Eingaben löschen?')) return;
   document.querySelectorAll('input[type=text],input[type=number],textarea').forEach(function(el){el.value=''});
@@ -530,6 +578,7 @@ function resetForm(){
   setStandort(standort);
   $('sig').classList.remove('required');
   $('eigene').innerHTML = '';
+  geschlechtManuell = false; $('geschlecht-hinweis').hidden = true;
   document.querySelector('input[name=ansprache][value=sie]').checked = true;
   calcAll(); syncVorgehen(); syncAnsprache();
 }
