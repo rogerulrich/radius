@@ -61,8 +61,10 @@ textarea{resize:vertical;min-height:52px}
 .ol li .note input:focus{outline:none;border-color:#5E7688}
 
 /* THEMEN zweispaltig */
-#themen{column-count:2;column-gap:16px}
-#themen li{break-inside:avoid}
+#themen{column-count:2;column-gap:20px}
+.tgruppe{break-inside:avoid;margin-bottom:10px}
+.tg-titel{font-size:11px;font-weight:700;color:#5E7688;text-transform:uppercase;letter-spacing:.04em;padding:6px 8px 3px;border-bottom:1px solid #d5dde3;margin-bottom:2px}
+.tgruppe .ol{margin:0}
 @media (max-width:600px){#themen{column-count:1}}
 
 /* EIGENE PUNKTE */
@@ -262,7 +264,7 @@ textarea{resize:vertical;min-height:52px}
   <div class="sh">Folgende Themen wurden besprochen</div>
   <div class="sb">
     <div class="hint">Nur angekreuzte Themen erscheinen im PDF. Eine Bemerkung pro Thema ist optional.</div>
-    <ul class="ol" id="themen"></ul>
+    <div id="themen"></div>
     <ul class="ol" id="eigene"></ul>
     <div style="margin-top:6px">
       <button type="button" class="btn-add" id="punkt-add">+ Punkt hinzufügen</button>
@@ -317,8 +319,8 @@ textarea{resize:vertical;min-height:52px}
 <div id="brief" aria-hidden="true"></div>
 
 <script>
-var THEMEN = [
-  // Mahlzeiten und Allgemeines
+var THEMEN_GRUPPIERT = [
+  '# Mahlzeiten und Allgemeines',
   'Mahlzeitengestaltung / Zusammensetzung',
   'Optimierung Mahlzeitenrhythmus',
   'Portionengrössen / Tellermodell',
@@ -327,7 +329,7 @@ var THEMEN = [
   'Wirkungen von alkoholischen Getränken',
   'Essen ausser Haus / im Restaurant',
   'Geeignete Rezepte',
-  // Energie, Gewicht und Nährstoffe
+  '# Energie, Gewicht und Nährstoffe',
   'Energiebilanz / Gewichtsreduktion',
   'Umgang mit Nebenwirkungen unter medikamentös unterstützter Gewichtsreduktion',
   'Ernährung nach bariatrischer Operation',
@@ -336,7 +338,7 @@ var THEMEN = [
   'Kalzium und Knochengesundheit',
   'Mikronährstoffe / Nahrungsergänzung',
   'Vegetarische / vegane Ernährung',
-  // Kohlenhydrate und Diabetes
+  '# Kohlenhydrate und Diabetes',
   'Kohlenhydratqualität',
   'Kohlenhydratarten / Kohlenhydratgehalt von Lebensmitteln',
   'Kohlenhydrate und Wirkung auf den Blutzuckerverlauf',
@@ -345,7 +347,7 @@ var THEMEN = [
   'Qualitative Ernährung bei Diabetes',
   'Massnahmen bei Hypoglykämien',
   'Gestationsdiabetes',
-  // Verdauung, Unverträglichkeiten, Allergien
+  '# Verdauung, Unverträglichkeiten und Allergien',
   'Ballaststoffe / Verdauung',
   'Laktoseunverträglichkeit',
   'Fructoseunverträglichkeit',
@@ -354,19 +356,21 @@ var THEMEN = [
   'Glutenfreie Ernährung bei Zöliakie',
   'FODMAP-arme Ernährung',
   'Ernährung bei SIBO (Small Intestine Bacterial Overgrowth)',
-  // Lebensphasen und Ernährungszustand
+  '# Lebensphasen und Ernährungszustand',
   'Ernährung in der Schwangerschaft',
   'Ernährung in der Stillzeit',
   'Fehl- und Malnutrition',
   'Nährstoffmodifikation',
   'Organisation von oralen Nahrungssupplementen',
-  // Verhalten und Psyche
+  '# Verhalten und Psyche',
   'Hunger- und Sättigungswahrnehmung',
   'Bewegungsverhalten',
   'Emotional getriggertes Essverhalten',
   'Emotionsregulation',
   'Stressbewältigungsstrategien'
 ];
+// Gruppentitel beginnen mit «# »; THEMEN enthält nur die Themen (Index = Feld-ID)
+var THEMEN = THEMEN_GRUPPIERT.filter(function(t){ return t.indexOf('# ') !== 0; });
 var SIGNER = [
   {n:'Melinda Wessner', r:'Ernährungsberaterin BSc SVDE'},
   {n:'Jolanda Arnold',  r:'Ernährungsberaterin BSc SVDE'}
@@ -395,13 +399,25 @@ function addDateMask(id){
 
 // Themen aufbauen
 (function(){
-  var ul = $('themen');
-  THEMEN.forEach(function(t, i){
+  var box = $('themen'), ul = null, i = 0;
+  THEMEN_GRUPPIERT.forEach(function(t){
+    if (t.indexOf('# ') === 0) {
+      var gr = document.createElement('div');
+      gr.className = 'tgruppe';
+      var h = document.createElement('div');
+      h.className = 'tg-titel';
+      h.textContent = t.slice(2);
+      ul = document.createElement('ul');
+      ul.className = 'ol';
+      gr.appendChild(h); gr.appendChild(ul); box.appendChild(gr);
+      return;
+    }
     var li = document.createElement('li');
     li.innerHTML = '<input type="checkbox" id="t'+i+'"><label for="t'+i+'"></label>' +
       '<div class="note"><input type="text" id="tn'+i+'" placeholder="Bemerkung (optional)" aria-label="Bemerkung"></div>';
     li.querySelector('label').textContent = t;
     ul.appendChild(li);
+    i++;
   });
 })();
 
