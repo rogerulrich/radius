@@ -148,7 +148,7 @@ textarea{resize:vertical;min-height:52px}
 <!-- HEADER -->
 <div class="hdr">
   <div class="hdr-l">
-    <strong>RADIUS Praxis für Ernährung GmbH</strong>
+    <strong>RADIUS Praxis für Ernährung</strong>
     <span id="standort-adr"></span><br>
     Tel. <span id="standort-tel"></span> · radius@hin.ch
   </div>
@@ -460,7 +460,7 @@ function buildBrief(signer){
   // Kopf: Absender links, Logo rechts
   var kopf = el('div', 'b-kopf');
   var abs = el('div', 'b-abs');
-  abs.appendChild(el('strong', null, 'RADIUS Praxis für Ernährung GmbH'));
+  abs.appendChild(el('strong', null, 'RADIUS Praxis für Ernährung'));
   abs.appendChild(el('div', null, st.adr));
   abs.appendChild(el('div', null, 'Tel. ' + st.tel + ' · radius@hin.ch'));
   var logo = document.querySelector('.hdr img').cloneNode();
