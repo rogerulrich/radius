@@ -134,7 +134,7 @@ textarea{resize:vertical;min-height:52px}
   #brief ul{margin:0 0 4mm 5mm;padding-left:4mm}
   #brief li{margin:0 0 1mm}
   .b-vor-liste{margin-bottom:1.5mm!important}
-  .b-dank{margin-top:6mm!important}
+  .b-gruss{margin-top:6mm!important}
   .b-sig{margin-top:14mm}
   .b-sig-n{font-weight:700}
   .b-sig-r{font-size:9pt;color:#555}
@@ -187,7 +187,7 @@ textarea{resize:vertical;min-height:52px}
 <!-- TITEL -->
 <div class="titel">
   <div class="t">Rückmeldung zur Ernährungsberatung</div>
-  <div class="s">Gerne berichten wir über den Beratungsverlauf <span data-sie="Ihrer Patientin / Ihres Patienten" data-du="deiner Patientin / deines Patienten">Ihrer Patientin / Ihres Patienten</span>.</div>
+  <div class="s"><span data-sie="Herzlichen Dank für Ihre Zuweisung" data-du="Herzlichen Dank für deine Zuweisung">Herzlichen Dank für Ihre Zuweisung</span> von … zur Ernährungsberatung. Gerne berichten wir über den Beratungsverlauf <span data-sie="Ihrer Patientin / Ihres Patienten" data-du="deiner Patientin / deines Patienten">Ihrer Patientin / Ihres Patienten</span>.</div>
 </div>
 
 <!-- PATIENTENDATEN -->
@@ -267,7 +267,6 @@ textarea{resize:vertical;min-height:52px}
 <div class="sec">
   <div class="sh gr">Unterzeichnung</div>
   <div class="sb">
-    <div class="dank" data-sie="Besten Dank für Ihre Zuweisung." data-du="Besten Dank für deine Zuweisung.">Besten Dank für Ihre Zuweisung.</div>
     <div class="sig" id="sig">
       <label><input type="radio" name="unterz" value="0">
         <span><span class="n">Melinda Wessner</span><br><span class="r">Ernährungsberaterin BSc SVDE</span></span></label>
@@ -482,11 +481,11 @@ function buildBrief(signer){
     ? (g ? (g.value === 'w' ? 'deiner Patientin' : 'deines Patienten') : 'deiner Patientin / deines Patienten')
     : (g ? (g.value === 'w' ? 'Ihrer Patientin' : 'Ihres Patienten') : 'Ihrer Patientin / Ihres Patienten');
   var p = el('p');
-  p.appendChild(document.createTextNode('Gerne berichten wir über den Beratungsverlauf ' + wen + ' '));
+  p.appendChild(document.createTextNode((du ? 'Herzlichen Dank für deine Zuweisung von ' : 'Herzlichen Dank für Ihre Zuweisung von ')));
   var pat = [val('name'), val('vorname')].filter(Boolean).join(' ');
-  if (val('geburtsdatum')) pat += (pat ? ', ' : '') + 'geb. ' + val('geburtsdatum');
+  if (val('geburtsdatum')) pat += (pat ? ', geb. ' : 'geb. ') + val('geburtsdatum');
   p.appendChild(el('strong', null, pat || '…'));
-  p.appendChild(document.createTextNode('.'));
+  p.appendChild(document.createTextNode((val('geburtsdatum') ? ',' : '') + ' zur Ernährungsberatung. Gerne berichten wir über den Beratungsverlauf ' + wen + '.'));
   b.appendChild(p);
 
   // Grösse / Gewicht / Verlauf – nur wenn etwas erfasst ist
@@ -553,7 +552,6 @@ function buildBrief(signer){
   }
 
   // Schluss und Unterschrift
-  b.appendChild(el('p', 'b-dank', du ? 'Besten Dank für deine Zuweisung.' : 'Besten Dank für Ihre Zuweisung.'));
   b.appendChild(el('p', 'b-gruss', du ? 'Herzliche Grüsse' : 'Freundliche Grüsse'));
   var sig = el('div', 'b-sig');
   sig.appendChild(el('div', 'b-sig-n', signer.n));
