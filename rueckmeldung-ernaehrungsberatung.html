@@ -106,40 +106,52 @@ textarea{resize:vertical;min-height:52px}
   .pg,.pg.g4{grid-template-columns:1fr}
 }
 
-/* BRIEF (nur im PDF) */
+/* BRIEF (nur im PDF) – Stile gelten auch am Bildschirm, damit die Höhe gemessen werden kann */
 #brief{display:none}
+#brief.messen{display:block;position:absolute;left:-10000px;top:0;width:168mm;visibility:hidden}
+#brief{font-family:'Century Gothic',CenturyGothic,'Gill Sans','Trebuchet MS',sans-serif;font-size:10.5pt;line-height:1.5;color:#2c3e50}
+.b-top{display:grid;grid-template-columns:1fr 1fr;gap:8mm;align-items:end}
+.b-kopf{display:flex;flex-direction:column;align-items:flex-start;gap:3mm}
+.b-abs{font-size:8.5pt;line-height:1.45;color:#5E7688;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.b-abs strong{display:block;color:#5E7688;font-size:9pt}
+.b-kopf img{height:18mm;width:auto}
+.b-empf{white-space:pre-line}
+.b-datum{margin:8mm 0 7mm calc(50% + 4mm)}
+#brief p{margin:0 0 3.5mm}
+.b-text{white-space:pre-line}
+.b-sec{border:.5px solid #cdd8e3;border-radius:3px;overflow:hidden;margin:0 0 4mm;break-inside:avoid}
+.b-sh{background:#5E7688;color:#fff;padding:.8mm 2.5mm;font-weight:700;font-size:8.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.b-sb{padding:1.8mm 2.5mm}
+.b-row{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm;margin-bottom:1.6mm;align-items:end}
+.b-f{min-width:0}
+.b-l{font-size:7pt;color:#555;font-weight:600;margin-bottom:.4mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-v{border:.5px solid #b0bec5;border-radius:2px;padding:.5mm 1.5mm;font-size:9pt;line-height:1.35}
+.b-ac{background:#EBF0EE;border:.5px solid #C1CFC9;border-radius:2px;padding:.5mm 1.5mm;font-size:9pt;line-height:1.35;font-weight:700;color:#5E7688;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#brief ul{margin:0 0 4mm 5mm;padding-left:4mm}
+#brief li{margin:0 0 1mm}
+.b-vor-liste{margin-bottom:1.5mm!important}
+.b-schluss{break-inside:avoid;margin-top:5mm}
+.b-sig{margin-top:12mm}
+.b-sig-n{font-weight:700}
+.b-sig-r{font-size:9pt;color:#555}
 
-/* PRINT: statt des Formulars wird der Brief gedruckt */
+/* PRINT: statt des Formulars wird der Brief gedruckt, Fusszeile auf jeder Seite */
 @media print{
-  @page{size:A4 portrait;margin:12mm 20mm 12mm 22mm}
+  @page{
+    size:A4 portrait;margin:12mm 20mm 22mm 22mm;
+    @bottom-center{
+      content:"RADIUS Praxis für Ernährung · radius@hin.ch · www.radius-ernaehrung.ch\A Wauwil: Glasiweg 3a, 6242 Wauwil · 041 980 55 55     Menziken: Spitalstrasse 1, 5737 Menziken · 062 765 31 31";
+      white-space:pre;text-align:center;vertical-align:top;
+      font-family:'Century Gothic',CenturyGothic,'Gill Sans','Trebuchet MS',sans-serif;
+      font-size:7pt;line-height:1.5;color:#5E7688;
+      border-top:.5px solid #cdd8e3;padding-top:2mm;margin-top:4mm
+    }
+  }
   body{background:#fff}
   .page{display:none!important}
-  #brief{display:block;font-family:'Century Gothic',CenturyGothic,'Gill Sans','Trebuchet MS',sans-serif;font-size:10.5pt;line-height:1.5;color:#2c3e50}
-  .b-top{display:grid;grid-template-columns:1fr 1fr;gap:8mm;align-items:end}
-  .b-kopf{display:flex;flex-direction:column;align-items:flex-start;gap:3mm}
-  .b-abs{font-size:8.5pt;line-height:1.45;color:#5E7688;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .b-abs strong{display:block;color:#5E7688;font-size:9pt}
-  .b-kopf img{height:18mm;width:auto}
-  .b-empf{white-space:pre-line}
-  .b-datum{margin:8mm 0 7mm calc(50% + 4mm)}
-  #brief p{margin:0 0 3.5mm}
-  .b-text{white-space:pre-line}
-  .b-sec{border:.5px solid #cdd8e3;border-radius:3px;overflow:hidden;margin:0 0 4mm;break-inside:avoid}
-  .b-sh{background:#5E7688;color:#fff;padding:.8mm 2.5mm;font-weight:700;font-size:8.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .b-sb{padding:1.8mm 2.5mm}
-  .b-row{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm;margin-bottom:1.6mm;align-items:end}
-  .b-f{min-width:0}
-  .b-l{font-size:7pt;color:#555;font-weight:600;margin-bottom:.4mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .b-v{border:.5px solid #b0bec5;border-radius:2px;padding:.5mm 1.5mm;font-size:9pt;line-height:1.35}
-  .b-ac{background:#EBF0EE;border:.5px solid #C1CFC9;border-radius:2px;padding:.5mm 1.5mm;font-size:9pt;line-height:1.35;font-weight:700;color:#5E7688;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  #brief ul{margin:0 0 4mm 5mm;padding-left:4mm}
-  #brief li{margin:0 0 1mm}
-  .b-vor-liste{margin-bottom:1.5mm!important}
-  .b-schluss{break-inside:avoid;margin-top:5mm}
-  .b-sig{margin-top:12mm}
-  .b-sig-n{font-weight:700}
-  .b-sig-r{font-size:9pt;color:#555}
+  #brief{display:block}
 }
+/* Seitenzahl: nur bei mehrseitigen Briefen, per Skript (setSeitenzahl) */
 </style>
 </head>
 <body>
@@ -433,12 +445,30 @@ function generatePDF(){
     return;
   }
   buildBrief(s);
+  setSeitenzahl();
 
   var oldTitle = document.title;
   var name = [$('name').value.trim(), $('vorname').value.trim()].filter(Boolean).join('_');
   if (name) document.title = 'Rueckmeldung_Ernaehrungsberatung_' + name.replace(/\s+/g,'_');
   window.print();
   setTimeout(function(){ document.title = oldTitle; }, 500);
+}
+
+// ---------- Seitenzahl nur bei mehreren Seiten ----------
+var FUSS = 'RADIUS Praxis für Ernährung · radius@hin.ch · www.radius-ernaehrung.ch\\A Wauwil: Glasiweg 3a, 6242 Wauwil · 041 980 55 55     Menziken: Spitalstrasse 1, 5737 Menziken · 062 765 31 31';
+function setSeitenzahl(){
+  var b = $('brief');
+  b.classList.add('messen');
+  var hoehe = b.getBoundingClientRect().height;
+  b.classList.remove('messen');
+  var mm = 96 / 25.4;                       // px pro mm
+  var nutzhoehe = (297 - 12 - 22) * mm;     // A4 minus oberer/unterer Rand
+  var mehrseitig = hoehe > nutzhoehe - 2 * mm;
+  var st = $('seitenzahl-style');
+  if (!st) { st = document.createElement('style'); st.id = 'seitenzahl-style'; document.head.appendChild(st); }
+  st.textContent = mehrseitig
+    ? '@media print{@page{@bottom-center{content:"' + FUSS + '\\A Seite " counter(page) " von " counter(pages);}}}'
+    : '';
 }
 
 // ---------- Brief für das PDF ----------
