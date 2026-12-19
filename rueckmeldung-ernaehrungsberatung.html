@@ -149,7 +149,6 @@ textarea{resize:vertical;min-height:52px}
   @page{
     size:A4 portrait;margin:12mm 20mm 22mm 22mm;
     @bottom-center{
-      content:"RADIUS Praxis für Ernährung · radius@hin.ch · www.radius-ernaehrung.ch\A Wauwil: Glasiweg 3a, 6242 Wauwil · 041 980 55 55     Menziken: Spitalstrasse 1, 5737 Menziken · 062 765 31 31";
       white-space:pre;text-align:center;vertical-align:top;
       font-family:'Century Gothic',CenturyGothic,'Gill Sans','Trebuchet MS',sans-serif;
       font-size:7pt;line-height:1.5;color:#5E7688;
@@ -160,7 +159,7 @@ textarea{resize:vertical;min-height:52px}
   .page{display:none!important}
   #brief{display:block}
 }
-/* Seitenzahl: nur bei mehrseitigen Briefen, per Skript (setSeitenzahl) */
+/* Seitenzahl: nur bei mehrseitigen Briefen, per Skript (setFusszeile) */
 </style>
 </head>
 <body>
@@ -474,7 +473,7 @@ function generatePDF(){
     return;
   }
   buildBrief(s);
-  setSeitenzahl();
+  setFusszeile();
 
   var oldTitle = document.title;
   var name = [$('name').value.trim(), $('vorname').value.trim()].filter(Boolean).join('_');
@@ -484,8 +483,8 @@ function generatePDF(){
 }
 
 // ---------- Seitenzahl nur bei mehreren Seiten ----------
-var FUSS = 'RADIUS Praxis für Ernährung · radius@hin.ch · www.radius-ernaehrung.ch\\A Wauwil: Glasiweg 3a, 6242 Wauwil · 041 980 55 55     Menziken: Spitalstrasse 1, 5737 Menziken · 062 765 31 31';
-function setSeitenzahl(){
+// Fusszeile mit dem gewählten Standort; Seitenzahl nur bei mehreren Seiten
+function setFusszeile(){
   var b = $('brief');
   b.classList.add('messen');
   var hoehe = b.getBoundingClientRect().height;
@@ -495,9 +494,10 @@ function setSeitenzahl(){
   var mehrseitig = hoehe > nutzhoehe - 2 * mm;
   var st = $('seitenzahl-style');
   if (!st) { st = document.createElement('style'); st.id = 'seitenzahl-style'; document.head.appendChild(st); }
-  st.textContent = mehrseitig
-    ? '@media print{@page{@bottom-center{content:"' + FUSS + '\\A Seite " counter(page) " von " counter(pages);}}}'
-    : '';
+  var so = currentStandort();
+  var fuss = 'RADIUS Praxis für Ernährung · ' + so.adr + ' · Tel. ' + so.tel + '\\A radius@hin.ch · www.radius-ernaehrung.ch';
+  st.textContent = '@media print{@page{@bottom-center{content:"' + fuss + '"' +
+    (mehrseitig ? ' "\\A Seite " counter(page) " von " counter(pages)' : '') + ';}}}';
 }
 
 // ---------- Brief für das PDF ----------
