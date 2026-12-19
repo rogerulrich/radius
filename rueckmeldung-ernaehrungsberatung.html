@@ -123,6 +123,14 @@ textarea{resize:vertical;min-height:52px}
   .b-datum{margin:8mm 0 10mm 50%}
   #brief p{margin:0 0 3.5mm}
   .b-text{white-space:pre-line}
+  .b-sec{border:1px solid #cdd8e3;border-radius:4px;overflow:hidden;margin:0 0 5mm;break-inside:avoid}
+  .b-sh{background:#5E7688;color:#fff;padding:1.5mm 3.5mm;font-weight:700;font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .b-sb{padding:3mm 3.5mm}
+  .b-row{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin-bottom:3mm}
+  .b-f{min-width:0}
+  .b-l{font-size:8pt;color:#555;font-weight:600;margin-bottom:.8mm}
+  .b-v{border:1px solid #b0bec5;border-radius:3px;padding:1.2mm 2mm;font-size:10pt}
+  .b-ac{background:#EBF0EE;border:1px solid #C1CFC9;border-radius:3px;padding:1.2mm 2mm;font-size:10pt;font-weight:700;color:#5E7688;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #brief ul{margin:0 0 4mm 5mm;padding-left:4mm}
   #brief li{margin:0 0 1mm}
   .b-vor-liste{margin-bottom:1.5mm!important}
@@ -464,22 +472,45 @@ function buildBrief(signer){
   b.appendChild(p);
 
   // Grösse / Gewicht / Verlauf – nur wenn etwas erfasst ist
+  // Darstellung wie im Formular: Abschnitt mit Kopfbalken, Feldern und berechneten Werten
   var h = num('groesse'), gs = num('gew_start'), ga = num('gew_aktuell'), anz = num('anzahl');
-  var teile = [];
-  if (anz) teile.push('Anzahl Beratungen: ' + fmtNum(anz));
-  if (h) teile.push('Grösse: ' + fmtNum(h) + ' cm');
-  if (gs) teile.push('Gewicht bei Beginn: ' + fmtNum(gs) + ' kg' + (h ? ' (BMI ' + fmt1(gs/((h/100)*(h/100))) + ' kg/m²)' : ''));
-  if (ga) teile.push('Aktuelles Gewicht: ' + fmtNum(ga) + ' kg' + (h ? ' (BMI ' + fmt1(ga/((h/100)*(h/100))) + ' kg/m²)' : ''));
+  var werte = [], auto = [];
+  if (h)   werte.push(['Grösse', fmtNum(h) + ' cm']);
+  if (gs)  werte.push(['Gewicht bei Beginn', fmtNum(gs) + ' kg']);
+  if (ga)  werte.push(['Aktuelles Gewicht', fmtNum(ga) + ' kg']);
+  if (anz) werte.push(['Anzahl Beratungen', fmtNum(anz)]);
+  if (h && gs) auto.push(['BMI bei Beginn', fmt1(gs/((h/100)*(h/100))) + ' kg/m²']);
+  if (h && ga) auto.push(['BMI aktuell', fmt1(ga/((h/100)*(h/100))) + ' kg/m²']);
   if (gs && ga) {
     var d = ga - gs, pr = d / gs * 100;
-    teile.push('Gewichtsveränderung: ' + (d>0?'+':'') + fmt1(d) + ' kg (' + (pr>0?'+':'') + fmt1(pr) + ' %)');
+    auto.push(['Gewichtsveränderung', (d>0?'+':'') + fmt1(d) + ' kg (' + (pr>0?'+':'') + fmt1(pr) + ' %)']);
   }
-  if (teile.length) {
-    var ul = el('ul', 'b-werte');
-    teile.forEach(function(t){ ul.appendChild(el('li', null, t)); });
-    b.appendChild(ul);
+  if (werte.length || auto.length || val('verlauf')) {
+    var sec = el('div', 'b-sec');
+    sec.appendChild(el('div', 'b-sh', 'Grösse / Gewicht und Verlauf'));
+    var sb = el('div', 'b-sb');
+    var row = function(list, cls){
+      if (!list.length) return;
+      var r = el('div', 'b-row');
+      list.forEach(function(w){
+        var f = el('div', 'b-f');
+        f.appendChild(el('div', 'b-l', w[0]));
+        f.appendChild(el('div', cls, w[1]));
+        r.appendChild(f);
+      });
+      sb.appendChild(r);
+    };
+    row(werte, 'b-v');
+    row(auto, 'b-ac');
+    if (val('verlauf')) {
+      var f = el('div', 'b-f');
+      f.appendChild(el('div', 'b-l', 'Verlauf'));
+      f.appendChild(el('div', 'b-v b-text', val('verlauf')));
+      sb.appendChild(f);
+    }
+    sec.appendChild(sb);
+    b.appendChild(sec);
   }
-  if (val('verlauf')) b.appendChild(el('p', 'b-text', val('verlauf')));
 
   // Themen
   var themen = [];
