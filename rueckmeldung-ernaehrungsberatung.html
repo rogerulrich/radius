@@ -125,29 +125,32 @@ textarea{resize:vertical;min-height:52px}
 /* BRIEF (nur im PDF) – Stile gelten auch am Bildschirm, damit die Höhe gemessen werden kann */
 #brief{display:none}
 #brief.messen{display:block;position:absolute;left:-10000px;top:0;width:168mm;visibility:hidden}
-#brief{font-family:'Century Gothic',CenturyGothic,'Gill Sans','Trebuchet MS',sans-serif;font-size:10.5pt;line-height:1.5;color:#2c3e50}
-.b-top{display:grid;grid-template-columns:1fr 1fr;gap:8mm;align-items:end}
-.b-kopf{display:flex;flex-direction:column;align-items:flex-start;gap:3mm}
+#brief{font-family:'Century Gothic',CenturyGothic,'Gill Sans','Trebuchet MS',sans-serif;font-size:10pt;line-height:1.5;color:#2c3e50}
+.b-top{display:grid;grid-template-columns:1fr 1fr;gap:8mm;align-items:start}
+.b-kopf{display:flex;flex-direction:column;align-items:flex-start;gap:2.5mm}
+.b-empf{padding-top:14mm}
 .b-abs{font-size:8.5pt;line-height:1.45;color:#5E7688;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .b-abs strong{display:block;color:#5E7688;font-size:9pt}
-.b-kopf img{height:18mm;width:auto}
+.b-kopf img{height:16mm;width:auto}
 .b-empf{white-space:pre-line}
-.b-datum{margin:8mm 0 7mm calc(50% + 4mm)}
+.b-datum{margin:6mm 0 6mm calc(50% + 4mm)}
+.b-betreff{font-weight:700;color:#2c3e50;margin:0 0 4mm!important}
 #brief p{margin:0 0 3.5mm}
 .b-text{white-space:pre-line}
-.b-sec{border:.5px solid #cdd8e3;border-radius:3px;overflow:hidden;margin:0 0 4mm;break-inside:avoid}
-.b-sh{background:#5E7688;color:#fff;padding:.8mm 2.5mm;font-weight:700;font-size:8.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.b-sb{padding:1.8mm 2.5mm}
-.b-row{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm;margin-bottom:1.6mm;align-items:end}
+.b-sec{border:.5px solid #cdd8e3;border-radius:3px;overflow:hidden;margin:1mm 0 6mm;break-inside:avoid}
+.b-sh{background:#5E7688;color:#fff;padding:1mm 3mm;font-weight:700;font-size:8.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.b-sb{padding:2.5mm 3mm 3mm}
+.b-row{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin-bottom:2.5mm;align-items:end}
 .b-f{min-width:0}
 .b-l{font-size:7pt;color:#555;font-weight:600;margin-bottom:.4mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .b-v{border:.5px solid #b0bec5;border-radius:2px;padding:.5mm 1.5mm;font-size:9pt;line-height:1.35}
 .b-ac{background:#EBF0EE;border:.5px solid #C1CFC9;border-radius:2px;padding:.5mm 1.5mm;font-size:9pt;line-height:1.35;font-weight:700;color:#5E7688;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-#brief ul{margin:0 0 4mm 5mm;padding-left:4mm}
-#brief li{margin:0 0 1mm}
-.b-vor-liste{margin-bottom:1.5mm!important}
-.b-schluss{break-inside:avoid;margin-top:5mm}
-.b-sig{margin-top:12mm}
+#brief ul{margin:0 0 6mm 2mm;padding-left:5mm}
+#brief li{margin:0 0 1.1mm;padding-left:1mm}
+#brief li::marker{color:#5E7688}
+.b-vor-liste{margin:0 0 3.5mm!important}
+.b-schluss{break-inside:avoid;margin-top:4mm}
+.b-sig{margin-top:8mm}
 .b-sig-n{font-weight:700}
 .b-sig-r{font-size:9pt;color:#555}
 
@@ -599,6 +602,10 @@ function buildBrief(signer){
   // Ort, Datum
   b.appendChild(el('div', 'b-datum', val('ortdatum')));
 
+  // Betreff: Patientin/Patient auf einen Blick
+  var pat = [val('name'), val('vorname')].filter(Boolean).join(' ');
+  if (val('geburtsdatum')) pat += (pat ? ', geb. ' : 'geb. ') + val('geburtsdatum');
+  b.appendChild(el('p', 'b-betreff', 'Ernährungsberatung' + (pat ? ' – ' + pat : '')));
   // Anrede (optional)
   if (val('anrede')) b.appendChild(el('p', 'b-anrede', val('anrede')));
 
@@ -610,9 +617,7 @@ function buildBrief(signer){
     : (g ? (g.value === 'w' ? 'Ihrer Patientin' : 'Ihres Patienten') : 'Ihrer Patientin / Ihres Patienten');
   var p = el('p');
   p.appendChild(document.createTextNode((du ? 'Herzlichen Dank für deine Zuweisung von ' : 'Herzlichen Dank für Ihre Zuweisung von ')));
-  var pat = [val('name'), val('vorname')].filter(Boolean).join(' ');
-  if (val('geburtsdatum')) pat += (pat ? ', geb. ' : 'geb. ') + val('geburtsdatum');
-  p.appendChild(el('strong', null, pat || '…'));
+  p.appendChild(document.createTextNode(pat || '…'));
   p.appendChild(document.createTextNode((val('geburtsdatum') ? ',' : '') + ' zur Ernährungsberatung. Gerne berichten wir über den Beratungsverlauf ' + wen + '.'));
   b.appendChild(p);
 
