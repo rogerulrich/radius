@@ -60,6 +60,11 @@ textarea{resize:vertical;min-height:52px}
 .ol li .note input{width:100%;border:1px solid #b0bec5;border-radius:3px;padding:4px 8px;font-size:12px;font-family:inherit}
 .ol li .note input:focus{outline:none;border-color:#5E7688}
 
+/* THEMEN zweispaltig */
+#themen{column-count:2;column-gap:16px}
+#themen li{break-inside:avoid}
+@media (max-width:600px){#themen{column-count:1}}
+
 /* EIGENE PUNKTE */
 .btn-add{background:#fff;border:1px dashed #5E7688;color:#5E7688;border-radius:3px;padding:5px 12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer}
 .btn-add:hover{background:#EBF0EE}
@@ -313,12 +318,34 @@ textarea{resize:vertical;min-height:52px}
 
 <script>
 var THEMEN = [
+  // Mahlzeiten und Allgemeines
   'Mahlzeitengestaltung / Zusammensetzung',
+  'Optimierung Mahlzeitenrhythmus',
+  'Geeignete Zwischenmahlzeiten',
+  'Geeignete Getränke',
+  'Wirkungen von alkoholischen Getränken',
+  'Geeignete Rezepte',
+  // Kohlenhydrate und Diabetes
   'Kohlenhydratqualität',
   'Kohlenhydratarten / Kohlenhydratgehalt von Lebensmitteln',
   'Kohlenhydrate und Wirkung auf den Blutzuckerverlauf',
+  'Pathophysiologie Glukosestoffwechsel und Diabetes',
+  'Quantitative Ernährung bei Diabetes',
+  'Qualitative Ernährung bei Diabetes',
+  // Verdauung, Unverträglichkeiten, Allergien
   'Unverträglichkeiten von Laktose / Fructose / Histamin',
-  'Nahrungsmittelallergien'
+  'Nahrungsmittelallergien',
+  'FODMAP-arme Ernährung',
+  'Ernährung bei SIBO (Small Intestine Bacterial Overgrowth)',
+  // Lebensphasen und Ernährungszustand
+  'Ernährung in der Schwangerschaft',
+  'Ernährung in der Stillzeit',
+  'Fehl- und Malnutrition',
+  // Verhalten und Psyche
+  'Bewegungsverhalten',
+  'Emotional getriggertes Essverhalten',
+  'Emotionsregulation',
+  'Stressbewältigungsstrategien'
 ];
 var SIGNER = [
   {n:'Melinda Wessner', r:'Ernährungsberaterin BSc SVDE'},
