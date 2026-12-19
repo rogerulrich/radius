@@ -162,6 +162,11 @@ textarea{resize:vertical;min-height:52px}
       <label><input type="radio" name="standort" value="wauwil"><span>Wauwil</span></label>
       <label><input type="radio" name="standort" value="menziken"><span>Menziken</span></label>
     </div>
+    <label style="margin-top:12px">Ansprache</label>
+    <div class="seg" role="radiogroup" aria-label="Ansprache">
+      <label><input type="radio" name="ansprache" value="sie" checked><span>Sie</span></label>
+      <label><input type="radio" name="ansprache" value="du"><span>Du</span></label>
+    </div>
   </div>
   <div>
     <div class="fg" style="margin-bottom:8px">
@@ -182,7 +187,7 @@ textarea{resize:vertical;min-height:52px}
 <!-- TITEL -->
 <div class="titel">
   <div class="t">Rückmeldung zur Ernährungsberatung</div>
-  <div class="s">Gerne berichten wir über den Beratungsverlauf Ihrer Patientin / Ihres Patienten.</div>
+  <div class="s">Gerne berichten wir über den Beratungsverlauf <span data-sie="Ihrer Patientin / Ihres Patienten" data-du="deiner Patientin / deines Patienten">Ihrer Patientin / Ihres Patienten</span>.</div>
 </div>
 
 <!-- PATIENTENDATEN -->
@@ -197,8 +202,8 @@ textarea{resize:vertical;min-height:52px}
     <div class="fg" style="margin-top:12px">
       <label>Im Brief</label>
       <div class="seg" role="radiogroup" aria-label="Patientin oder Patient">
-        <label><input type="radio" name="geschlecht" value="w"><span>Ihrer Patientin</span></label>
-        <label><input type="radio" name="geschlecht" value="m"><span>Ihres Patienten</span></label>
+        <label><input type="radio" name="geschlecht" value="w"><span data-sie="Ihrer Patientin" data-du="deiner Patientin">Ihrer Patientin</span></label>
+        <label><input type="radio" name="geschlecht" value="m"><span data-sie="Ihres Patienten" data-du="deines Patienten">Ihres Patienten</span></label>
       </div>
     </div>
   </div>
@@ -253,7 +258,7 @@ textarea{resize:vertical;min-height:52px}
     </ul>
     <label class="ss off" id="ss-folge">
       <input type="checkbox" id="folge" disabled>
-      Bitte stellen Sie uns eine Folgeverordnung zu.
+      <span data-sie="Bitte stellen Sie uns eine Folgeverordnung zu." data-du="Bitte stelle uns eine Folgeverordnung zu.">Bitte stellen Sie uns eine Folgeverordnung zu.</span>
     </label>
   </div>
 </div>
@@ -262,7 +267,7 @@ textarea{resize:vertical;min-height:52px}
 <div class="sec">
   <div class="sh gr">Unterzeichnung</div>
   <div class="sb">
-    <div class="dank">Besten Dank für Ihre Zuweisung.</div>
+    <div class="dank" data-sie="Besten Dank für Ihre Zuweisung." data-du="Besten Dank für deine Zuweisung.">Besten Dank für Ihre Zuweisung.</div>
     <div class="sig" id="sig">
       <label><input type="radio" name="unterz" value="0">
         <span><span class="n">Melinda Wessner</span><br><span class="r">Ernährungsberaterin BSc SVDE</span></span></label>
@@ -389,6 +394,15 @@ document.querySelectorAll('input[name=standort]').forEach(function(r){
   r.addEventListener('change', function(){ setStandort(r.value); });
 });
 
+// Ansprache Sie / Du
+function istDu(){ var r = document.querySelector('input[name=ansprache]:checked'); return !!r && r.value === 'du'; }
+function syncAnsprache(){
+  var du = istDu();
+  document.querySelectorAll('[data-sie]').forEach(function(e){ e.textContent = e.getAttribute(du ? 'data-du' : 'data-sie'); });
+  $('anrede').placeholder = du ? 'z.B. Lieber Hans / Liebe Anna' : 'z.B. Sehr geehrte Frau Dr. Muster';
+}
+document.querySelectorAll('input[name=ansprache]').forEach(function(r){ r.addEventListener('change', syncAnsprache); });
+
 // Init
 document.addEventListener('DOMContentLoaded', function(){
   addDateMask('geburtsdatum');
@@ -407,7 +421,8 @@ function resetForm(){
   $('ortdatum').value = '';
   setStandort(standort);
   $('sig').classList.remove('required');
-  calcAll(); syncVorgehen();
+  document.querySelector('input[name=ansprache][value=sie]').checked = true;
+  calcAll(); syncVorgehen(); syncAnsprache();
 }
 
 function generatePDF(){
@@ -462,7 +477,10 @@ function buildBrief(signer){
 
   // Einleitung mit Patientenangaben
   var g = document.querySelector('input[name=geschlecht]:checked');
-  var wen = g ? (g.value === 'w' ? 'Ihrer Patientin' : 'Ihres Patienten') : 'Ihrer Patientin / Ihres Patienten';
+  var du = istDu();
+  var wen = du
+    ? (g ? (g.value === 'w' ? 'deiner Patientin' : 'deines Patienten') : 'deiner Patientin / deines Patienten')
+    : (g ? (g.value === 'w' ? 'Ihrer Patientin' : 'Ihres Patienten') : 'Ihrer Patientin / Ihres Patienten');
   var p = el('p');
   p.appendChild(document.createTextNode('Gerne berichten wir über den Beratungsverlauf ' + wen + ' '));
   var pat = [val('name'), val('vorname')].filter(Boolean).join(' ');
@@ -531,12 +549,12 @@ function buildBrief(signer){
     b.appendChild(el('p', null, val('naechste')
       ? 'Die nächste Beratung ist am ' + val('naechste') + ' geplant.'
       : 'Eine weitere Beratung ist geplant.'));
-    if ($('folge').checked) b.appendChild(el('p', null, 'Bitte stellen Sie uns eine Folgeverordnung zu.'));
+    if ($('folge').checked) b.appendChild(el('p', null, du ? 'Bitte stelle uns eine Folgeverordnung zu.' : 'Bitte stellen Sie uns eine Folgeverordnung zu.'));
   }
 
   // Schluss und Unterschrift
-  b.appendChild(el('p', 'b-dank', 'Besten Dank für Ihre Zuweisung.'));
-  b.appendChild(el('p', 'b-gruss', 'Freundliche Grüsse'));
+  b.appendChild(el('p', 'b-dank', du ? 'Besten Dank für deine Zuweisung.' : 'Besten Dank für Ihre Zuweisung.'));
+  b.appendChild(el('p', 'b-gruss', du ? 'Liebe Grüsse' : 'Freundliche Grüsse'));
   var sig = el('div', 'b-sig');
   sig.appendChild(el('div', 'b-sig-n', signer.n));
   sig.appendChild(el('div', 'b-sig-r', signer.r));
