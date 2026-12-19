@@ -149,7 +149,8 @@ textarea{resize:vertical;min-height:52px}
 #brief li{margin:0 0 1.1mm;padding-left:1mm}
 #brief li::marker{color:#5E7688}
 .b-vor-liste{margin:0 0 3.5mm!important}
-.b-schluss{break-inside:avoid;margin-top:4mm}
+.b-schluss{break-inside:avoid}
+.b-gruss{margin-top:4mm!important}
 .b-sig{margin-top:8mm}
 .b-sig-n{font-weight:700}
 .b-sig-r{font-size:9pt;color:#555}
@@ -343,10 +344,10 @@ var THEMEN_GRUPPIERT = [
   'Mikronährstoffe / Nahrungsergänzung',
   'Vegetarische / vegane Ernährung',
   '# Kohlenhydrate und Diabetes',
+  'Pathophysiologie Glukosestoffwechsel und Diabetes',
   'Kohlenhydratqualität',
   'Kohlenhydratarten / Kohlenhydratgehalt von Lebensmitteln',
   'Kohlenhydrate und Wirkung auf den Blutzuckerverlauf',
-  'Pathophysiologie Glukosestoffwechsel und Diabetes',
   'Quantitative Ernährung bei Diabetes',
   'Qualitative Ernährung bei Diabetes',
   'Massnahmen bei Hypoglykämien',
@@ -663,11 +664,18 @@ function buildBrief(signer){
   }
 
   // Themen
-  var themen = [];
+  // Ausgewählte Themen in der Reihenfolge der Themenliste (nach Fachgruppen), nicht der Auswahl.
+  // Eigene Punkte danach; «Geeignete Rezepte» an zweitletzter und «Bewegungsverhalten» immer an letzter Stelle.
+  var AM_SCHLUSS = ['Geeignete Rezepte', 'Bewegungsverhalten'];
+  var themen = [], schlussThemen = [];
   THEMEN.forEach(function(t, i){
-    if ($('t'+i).checked) themen.push(t + (val('tn'+i) ? ': ' + val('tn'+i) : ''));
+    if (!$('t'+i).checked) return;
+    var txt = t + (val('tn'+i) ? ': ' + val('tn'+i) : '');
+    var k = AM_SCHLUSS.indexOf(t);
+    if (k >= 0) schlussThemen[k] = txt; else themen.push(txt);
   });
   document.querySelectorAll('#eigene input[type=text]').forEach(function(i){ var t = i.value.trim(); if (t) themen.push(t); });
+  schlussThemen.forEach(function(t){ if (t) themen.push(t); });
   if (themen.length) {
     b.appendChild(el('p', 'b-vor-liste', 'Folgende Themen wurden besprochen:'));
     var tl = el('ul', 'b-themen');
@@ -675,17 +683,17 @@ function buildBrief(signer){
     b.appendChild(tl);
   }
 
-  // Weiteres Vorgehen
-  if ($('v_ab').checked) b.appendChild(el('p', null, 'Wir haben die Beratung abgeschlossen.'));
+  // Weiteres Vorgehen + Schluss bleiben zusammen (Gruss nie allein auf einer neuen Seite)
+  var schluss = el('div', 'b-schluss');
+  if ($('v_ab').checked) schluss.appendChild(el('p', null, 'Wir haben die Beratung abgeschlossen.'));
   if ($('v_weiter').checked) {
-    b.appendChild(el('p', null, val('naechste')
+    schluss.appendChild(el('p', null, val('naechste')
       ? 'Die nächste Beratung ist am ' + val('naechste') + ' geplant.'
       : 'Eine weitere Beratung ist geplant.'));
-    if ($('folge').checked) b.appendChild(el('p', null, du ? 'Bitte stelle uns eine Folgeverordnung zu.' : 'Bitte stellen Sie uns eine Folgeverordnung zu.'));
+    if ($('folge').checked) schluss.appendChild(el('p', null, du ? 'Bitte stelle uns eine Folgeverordnung zu.' : 'Bitte stellen Sie uns eine Folgeverordnung zu.'));
   }
 
   // Schluss und Unterschrift
-  var schluss = el('div', 'b-schluss');
   schluss.appendChild(el('p', 'b-gruss', du ? 'Herzliche Grüsse' : 'Freundliche Grüsse'));
   var sig = el('div', 'b-sig');
   sig.appendChild(el('div', 'b-sig-n', signer.n));
