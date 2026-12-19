@@ -111,16 +111,16 @@ textarea{resize:vertical;min-height:52px}
 
 /* PRINT: statt des Formulars wird der Brief gedruckt */
 @media print{
-  @page{size:A4 portrait;margin:15mm 20mm 18mm 22mm}
+  @page{size:A4 portrait;margin:12mm 20mm 12mm 22mm}
   body{background:#fff}
   .page{display:none!important}
   #brief{display:block;font-family:'Segoe UI',Arial,sans-serif;font-size:10.5pt;line-height:1.5;color:#2c3e50}
-  .b-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14mm}
+  .b-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:8mm}
   .b-abs{font-size:8.5pt;line-height:1.45;color:#5E7688;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .b-abs strong{display:block;color:#5E7688;font-size:9pt}
-  .b-kopf img{height:20mm;width:auto}
-  .b-empf{margin-left:50%;min-height:30mm;white-space:pre-line}
-  .b-datum{margin:8mm 0 10mm 50%}
+  .b-kopf img{height:18mm;width:auto}
+  .b-empf{margin-left:50%;min-height:26mm;white-space:pre-line}
+  .b-datum{margin:5mm 0 7mm 50%}
   #brief p{margin:0 0 3.5mm}
   .b-text{white-space:pre-line}
   .b-sec{border:1px solid #cdd8e3;border-radius:4px;overflow:hidden;margin:0 0 5mm;break-inside:avoid}
@@ -134,8 +134,8 @@ textarea{resize:vertical;min-height:52px}
   #brief ul{margin:0 0 4mm 5mm;padding-left:4mm}
   #brief li{margin:0 0 1mm}
   .b-vor-liste{margin-bottom:1.5mm!important}
-  .b-gruss{margin-top:6mm!important}
-  .b-sig{margin-top:14mm}
+  .b-schluss{break-inside:avoid;margin-top:5mm}
+  .b-sig{margin-top:12mm}
   .b-sig-n{font-weight:700}
   .b-sig-r{font-size:9pt;color:#555}
 }
@@ -552,11 +552,13 @@ function buildBrief(signer){
   }
 
   // Schluss und Unterschrift
-  b.appendChild(el('p', 'b-gruss', du ? 'Herzliche Grüsse' : 'Freundliche Grüsse'));
+  var schluss = el('div', 'b-schluss');
+  schluss.appendChild(el('p', 'b-gruss', du ? 'Herzliche Grüsse' : 'Freundliche Grüsse'));
   var sig = el('div', 'b-sig');
   sig.appendChild(el('div', 'b-sig-n', signer.n));
   sig.appendChild(el('div', 'b-sig-r', signer.r));
-  b.appendChild(sig);
+  schluss.appendChild(sig);
+  b.appendChild(schluss);
 }
 </script>
 </body>
