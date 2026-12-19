@@ -60,6 +60,15 @@ textarea{resize:vertical;min-height:52px}
 .ol li .note input{width:100%;border:1px solid #b0bec5;border-radius:3px;padding:4px 8px;font-size:12px;font-family:inherit}
 .ol li .note input:focus{outline:none;border-color:#5E7688}
 
+/* EIGENE PUNKTE */
+.btn-add{background:#fff;border:1px dashed #5E7688;color:#5E7688;border-radius:3px;padding:5px 12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer}
+.btn-add:hover{background:#EBF0EE}
+.ol li.eigen{align-items:center;cursor:default}
+.ol li.eigen input[type=text]{flex:1;border:1px solid #b0bec5;border-radius:3px;padding:4px 8px;font-size:13px;font-family:inherit}
+.ol li.eigen input[type=text]:focus{outline:none;border-color:#5E7688;box-shadow:0 0 0 2px rgba(94,118,136,.15)}
+.btn-del{background:none;border:none;color:#8B4A4C;font-size:16px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:3px}
+.btn-del:hover{background:#F5EAEB}
+
 /* SUB-SECTION (Folgeverordnung) */
 .ss{margin:6px 0 2px 21px;padding:8px 12px;background:#f8fafc;border-left:3px solid #A2B9AF;border-radius:0 3px 3px 0;display:flex;gap:8px;align-items:center}
 .ss input{accent-color:#5E7688;cursor:pointer}
@@ -250,9 +259,9 @@ textarea{resize:vertical;min-height:52px}
   <div class="sb">
     <div class="hint">Nur angekreuzte Themen erscheinen im PDF. Eine Bemerkung pro Thema ist optional.</div>
     <ul class="ol" id="themen"></ul>
-    <div class="fg" id="weitere-fg" style="margin-top:10px">
-      <label for="weitere">Weitere Themen</label>
-      <textarea id="weitere" rows="2" placeholder="Weitere besprochene Themen …"></textarea>
+    <ul class="ol" id="eigene"></ul>
+    <div style="margin-top:6px">
+      <button type="button" class="btn-add" id="punkt-add">+ Punkt hinzufügen</button>
     </div>
   </div>
 </div>
@@ -350,6 +359,25 @@ function addDateMask(id){
   });
 })();
 
+// Eigene Punkte, einer nach dem anderen
+function addPunkt(text){
+  var li = document.createElement('li');
+  li.className = 'eigen';
+  li.innerHTML = '<input type="checkbox" checked disabled aria-hidden="true">' +
+    '<input type="text" placeholder="Eigenes Thema …" aria-label="Eigenes Thema">' +
+    '<button type="button" class="btn-del" title="Punkt entfernen" aria-label="Punkt entfernen">×</button>';
+  var inp = li.querySelector('input[type=text]');
+  if (text) inp.value = text;
+  li.querySelector('.btn-del').addEventListener('click', function(){ li.remove(); });
+  inp.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); if (inp.value.trim()) addPunkt(); }
+  });
+  $('eigene').appendChild(li);
+  inp.focus();
+  return li;
+}
+$('punkt-add').addEventListener('click', function(){ addPunkt(); });
+
 // BMI / Gewichtsveränderung
 function calcAll(){
   var h = parseFloat($('groesse').value)/100;
@@ -433,6 +461,7 @@ function resetForm(){
   $('ortdatum').value = '';
   setStandort(standort);
   $('sig').classList.remove('required');
+  $('eigene').innerHTML = '';
   document.querySelector('input[name=ansprache][value=sie]').checked = true;
   calcAll(); syncVorgehen(); syncAnsprache();
 }
@@ -568,7 +597,7 @@ function buildBrief(signer){
   THEMEN.forEach(function(t, i){
     if ($('t'+i).checked) themen.push(t + (val('tn'+i) ? ': ' + val('tn'+i) : ''));
   });
-  val('weitere').split(/\n+/).forEach(function(t){ t = t.trim(); if (t) themen.push(t); });
+  document.querySelectorAll('#eigene input[type=text]').forEach(function(i){ var t = i.value.trim(); if (t) themen.push(t); });
   if (themen.length) {
     b.appendChild(el('p', 'b-vor-liste', 'Folgende Themen wurden besprochen:'));
     var tl = el('ul', 'b-themen');
